@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Notas</title>
+          <link rel="stylesheet" href="estilo2.css">
+</head>
+
+<body>
+    <div class="container">
+        <h2>📚 Registro de Notas del Estudiante</h2>
+        
+        <div class="form-group">
+            <label for="nombre">Nombre del estudiante:</label>
+            <input type="text" id="nombre" placeholder="Ingresa el nombre completo">
+        </div>
+
+        <div class="subject-grid">
+            <div class="form-group">
+                <label for="matematicas">📐 Matemáticas:</label>
+                <input type="number" id="matematicas" step="0.1" min="0" max="10" placeholder="0.0">
+            </div>
+
+            <div class="form-group">
+                <label for="lenguaje">📖 Lenguaje:</label>
+                <input type="number" id="lenguaje" step="0.1" min="0" max="10" placeholder="0.0">
+            </div>
+
+            <div class="form-group">
+                <label for="ciencias">🔬 Ciencias:</label>
+                <input type="number" id="ciencias" step="0.1" min="0" max="10" placeholder="0.0">
+            </div>
+
+            <div class="form-group">
+                <label for="historia">🏛️ Historia:</label>
+                <input type="number" id="historia" step="0.1" min="0" max="10" placeholder="0.0">
+            </div>
+
+            <div class="form-group">
+                <label for="ingles">🌍 Inglés:</label>
+                <input type="number" id="ingles" step="0.1" min="0" max="10" placeholder="0.0">
+            </div>
+        </div>
+
+        <button onclick="guardarJSON()">
+            <span class="icon">💾</span>
+            Guardar en JSON
+        </button>
+
+        <div class="success-message" id="successMessage">
+            ✅ Archivo notas.json guardado correctamente
+        </div>
+        <div class="error-message" id="errorMessage">
+            ❌ No se pudo guardar el archivo
+        </div>
+    </div>
+
+    <script>
+        async function guardarJSON() {
+            const nombre = document.getElementById("nombre").value;
+            
+            if (!nombre.trim()) {
+                alert("Por favor, ingresa el nombre del estudiante");
+                return;
+            }
+
+            const datos = {
+                "Nombre": nombre,
+                "Matemáticas": parseFloat(document.getElementById("matematicas").value) || 0,
+                "Lenguaje": parseFloat(document.getElementById("lenguaje").value) || 0,
+                "Ciencias": parseFloat(document.getElementById("ciencias").value) || 0,
+                "Historia": parseFloat(document.getElementById("historia").value) || 0,
+                "Inglés": parseFloat(document.getElementById("ingles").value) || 0
+            };
+
+            const jsonData = JSON.stringify(datos, null, 2);
+
+            try {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: "notas.json",
+                    types: [{
+                        description: "JSON",
+                        accept: {
+                            "application/json": [".json"]
+                        }
+                    }]
+                });
+                const writable = await handle.createWritable();
+                await writable.write(jsonData);
+                await writable.close();
+                
+                document.getElementById("successMessage").style.display = "block";
+                document.getElementById("errorMessage").style.display = "none";
+                
+                setTimeout(() => {
+                    document.getElementById("successMessage").style.display = "none";
+                }, 3000);
+            } catch (error) {
+                document.getElementById("errorMessage").style.display = "block";
+                document.getElementById("successMessage").style.display = "none";
+                
+                setTimeout(() => {
+                    document.getElementById("errorMessage").style.display = "none";
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+
+</html>
